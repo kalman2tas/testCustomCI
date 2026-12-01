@@ -27,6 +27,7 @@ inputs:
     default: RunLocalTests  # Default test level if not specified
     options:
       - NoTestRun  # No tests will be run
+      - RunRelevantTests  # Run relevant tests identified by Salesforce
       - RunSpecifiedTests  # Run only tests specified in the TEST_LIST
       - RunLocalTests  # Run all tests in the local source
       - RunAllTestsInOrg  # Run all tests in the org
@@ -170,24 +171,29 @@ runs:
           # Add flag for full deployments including all files in the source directory
           deployFlags+=( --manifest mdapi2/package.xml )
         fi
-        # Add test level and test list based on the TEST_LEVEL setting
-        if [[ -n "$TEST_LIST" ]]; then
+# Add test level and test list based on the TEST_LEVEL setting
+        CLEAN_TEST_LIST=$(echo "$TEST_LIST" | tr -d '\r' | xargs)
+        LOWER_TEST_LIST=$(echo "$CLEAN_TEST_LIST" | tr '[:upper:]' '[:lower:]')
+
+        if [[ "$LOWER_TEST_LIST" == "relevant" ]]; then
+          # Run relevant tests when 'TestClasses: relevant' is specified in the PR
+          deployFlags+=( --test-level RunRelevantTests )
+          echo "Test runs in the following mode: RunRelevantTests"
+        elif [[ -n "$CLEAN_TEST_LIST" ]]; then
           # Run specified tests if TEST_LEVEL is 'RunSpecifiedTests' and TEST_LIST is not empty
           deployFlags+=( --test-level RunSpecifiedTests )
-          IFS=',' read -ra test_array <<< "$TEST_LIST"
+          IFS=',' read -ra test_array <<< "$CLEAN_TEST_LIST"
           for test_class in "${test_array[@]}"; do
             # Trim leading and trailing whitespace
             trimmed=$(echo "$test_class" | xargs)
             deployFlags+=( --tests "$trimmed" )
           done
           echo "Test runs in the following mode: RunSpecifiedTests"
-        fi
         elif [[ "${{ inputs.TEST_LEVEL }}" != "RunSpecifiedTests" ]]; then
           # Run tests based on other specified test levels
           deployFlags+=( --test-level ${{ inputs.TEST_LEVEL }} )
-          echo "Test runs in the following mode: "${{ inputs.TEST_LEVEL }}
-        fi
-        if [[ "${{ inputs.TEST_LEVEL }}" == "RunSpecifiedTests" && -z "$TEST_LIST" ]]; then
+          echo "Test runs in the following mode: ${{ inputs.TEST_LEVEL }}"
+        else
           # Handle the case where 'RunSpecifiedTests' is set but no tests are specified
           deployFlags+=( --test-level NoTestRun )
           echo "Test runs in the following mode: NoTestRun"
