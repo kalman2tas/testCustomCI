@@ -27,6 +27,7 @@ inputs:
     default: RunLocalTests  # Default test level if not specified
     options:
       - NoTestRun  # No tests will be run
+      - RunRelevantTests  # Run relevant tests identified by Salesforce
       - RunSpecifiedTests  # Run only tests specified in the TEST_LIST
       - RunLocalTests  # Run all tests in the local source
       - RunAllTestsInOrg  # Run all tests in the org
