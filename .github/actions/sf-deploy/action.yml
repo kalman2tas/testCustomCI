@@ -186,7 +186,6 @@ runs:
             deployFlags+=( --tests "$trimmed" )
           done
           echo "Test runs in the following mode: RunSpecifiedTests"
-        fi
         elif [[ "${{ inputs.TEST_LEVEL }}" != "RunSpecifiedTests" ]]; then
           # Run tests based on other specified test levels
           deployFlags+=( --test-level ${{ inputs.TEST_LEVEL }} )
