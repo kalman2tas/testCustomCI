@@ -27,6 +27,7 @@ inputs:
     default: RunLocalTests  # Default test level if not specified
     options:
       - NoTestRun  # No tests will be run
+      - RunRelevantTests  # Run relevant tests identified by Salesforce
       - RunSpecifiedTests  # Run only tests specified in the TEST_LIST
       - RunLocalTests  # Run all tests in the local source
       - RunAllTestsInOrg  # Run all tests in the org
@@ -134,7 +135,7 @@ runs:
         
     - name: Archive analyzer results
       if: ${{ inputs.ANALYZER == 'true' }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       with:
         name: code-analyzer-output
         path: analyzer.html
@@ -171,7 +172,11 @@ runs:
           deployFlags+=( --manifest mdapi2/package.xml )
         fi
         # Add test level and test list based on the TEST_LEVEL setting
-        if [[ -n "$TEST_LIST" ]]; then
+        if [[ "${TEST_LIST//[[:space:]]/}" =~ ^[Rr][Ee][Ll][Ee][Vv][Aa][Nn][Tt]$ ]]; then
+          # Run relevant tests if 'relevant' is specified in TEST_LIST
+          deployFlags+=( --test-level RunRelevantTests )
+          echo "Test runs in the following mode: RunRelevantTests"
+        elif [[ -n "$TEST_LIST" ]]; then
           # Run specified tests if TEST_LEVEL is 'RunSpecifiedTests' and TEST_LIST is not empty
           deployFlags+=( --test-level RunSpecifiedTests )
           IFS=',' read -ra test_array <<< "$TEST_LIST"
@@ -181,7 +186,6 @@ runs:
             deployFlags+=( --tests "$trimmed" )
           done
           echo "Test runs in the following mode: RunSpecifiedTests"
-        fi
         elif [[ "${{ inputs.TEST_LEVEL }}" != "RunSpecifiedTests" ]]; then
           # Run tests based on other specified test levels
           deployFlags+=( --test-level ${{ inputs.TEST_LEVEL }} )
