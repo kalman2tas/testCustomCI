@@ -7,7 +7,7 @@ jobs:
   import-data:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v6
         with:
           ref: ${{ vars.INT_BRANCH }}
           fetch-depth: 0
@@ -17,4 +17,4 @@ jobs:
         with:
           WAIT: 30
           SFDX_AUTH_URL: ${{ secrets.SFDX_AUTH_URL_INT }}
-          DATA_FOLDER: .github/data/export-demo-Account-Contact-Opportunity-plan.json
+          DATA_FOLDER: .github/data/export-demo3-Account-Contact-Case-plan.json
