@@ -1,6 +1,6 @@
 public class OpportunityProcessor {
     public static void updateOpportunityStage(Id opportunityId, String newStage) {
-        String dummy = 'dummy';
+        String dummy = 'dummy2';
         Opportunity opp = [SELECT Id, StageName FROM Opportunity WHERE Id = :opportunityId];
         opp.StageName = newStage;
         update opp;
@@ -8,6 +8,6 @@ public class OpportunityProcessor {
 
     public static Decimal calculateTotalAmount(List<Id> opportunityIds) {
         AggregateResult[] results = [SELECT SUM(Amount) total FROM Opportunity WHERE Id IN :opportunityIds];
-        return (Decimal)results[0].get('total');
+        return (Decimal)results[0].get('total'); 
     }
 }
