@@ -122,9 +122,9 @@ runs:
       shell: bash
       if: ${{ inputs.ANALYZER == 'true' && ( inputs.DEPLOY_TYPE == 'FULL' || env.MEMBERS > 0 ) }}
       run: |
-        TARGET_FOLDER="output"
+        TARGET_FOLDER="force-app"
         if [[ "${{inputs.DEPLOY_TYPE}}" == "FULL" ]]; then
-          TARGET_FOLDER="UNO-FSC"
+          TARGET_FOLDER="force-app"
         fi
         echo "TARGET_FOLDER: $TARGET_FOLDER"
         if [[ -n "${{ inputs.ANALYZER_CONFIG }}" ]]; then
