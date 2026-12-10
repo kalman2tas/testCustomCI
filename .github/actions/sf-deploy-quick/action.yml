@@ -35,7 +35,7 @@ inputs:
   DEPLOY_TYPE:
     description: "Fallback deployment type (DELTA or FULL)."
     type: string
-    default: FULL
+    default: DELTA
 
 runs:
   using: "composite"
