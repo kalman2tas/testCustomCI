@@ -67,6 +67,8 @@ jobs:
         uses: ./.github/actions/sf-deploy-quick
         with:
           DRY_RUN: false
-          TEST_LEVEL: NoTestRun
-          WAIT: 30
+          TEST_LEVEL: RunLocalTests
+          DEPLOY_TYPE: FULL
+          DESTRUCTIVE: ${{ env.DESTRUCTIVE }}
+          WAIT: 120
           SFDX_AUTH_URL: ${{ env.SFDX_AUTH_URL }}
