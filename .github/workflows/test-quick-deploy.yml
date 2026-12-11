@@ -1,0 +1,55 @@
+name: Test Quick Deploy Fallback
+
+on:
+  workflow_dispatch:
+    inputs:
+      org:
+        description: 'Target org (INT or UAT)'
+        required: true
+        default: 'INT'
+        type: choice
+        options:
+          - INT
+          - UAT
+      dry_run:
+        description: 'Run fallback in dry-run (validation) mode'
+        required: true
+        default: true
+        type: boolean
+      test_level:
+        description: 'TEST_LEVEL passed to sf-deploy-quick (NoTestRun tests the override to RunLocalTests)'
+        required: true
+        default: 'NoTestRun'
+        type: choice
+        options:
+          - NoTestRun
+          - RunLocalTests
+          - RunSpecifiedTests
+          - RunAllTestsInOrg
+
+jobs:
+  test-quick-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set SFDX Auth URL
+        shell: bash
+        run: |
+          if [ "${{ inputs.org }}" == "INT" ]; then
+            echo "SFDX_AUTH_URL=${{ secrets.SFDX_AUTH_URL_INT }}" >> $GITHUB_ENV
+          elif [ "${{ inputs.org }}" == "UAT" ]; then
+            echo "SFDX_AUTH_URL=${{ secrets.SFDX_AUTH_URL_UAT }}" >> $GITHUB_ENV
+          fi
+
+      - name: Test sf-deploy-quick
+        uses: ./.github/actions/sf-deploy-quick
+        with:
+          DRY_RUN: ${{ inputs.dry_run }}
+          TEST_LEVEL: ${{ inputs.test_level }}
+          DEPLOY_TYPE: FULL
+          DESTRUCTIVE: false
+          WAIT: 120
+          SFDX_AUTH_URL: ${{ env.SFDX_AUTH_URL }}
