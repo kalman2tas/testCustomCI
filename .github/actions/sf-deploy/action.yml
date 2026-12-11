@@ -70,14 +70,6 @@ runs:
           echo y | sf plugins:install sfdx-git-delta
         fi
 
-    - name: Login to Environment
-      shell: bash
-      run: |
-        # Login to Salesforce using the provided authorization URL
-        # The --set-default flag sets this org as the default for subsequent Salesforce CLI commands
-        # The --sfdx-url-file flag allows passing the URL through a temporary file
-        sf org login sfdx-url --set-default --sfdx-url-file <(echo "${{ inputs.SFDX_AUTH_URL }}")
-
     - name: Fetch branches
       if: ${{ inputs.DEPLOY_TYPE == 'DELTA' || inputs.DESTRUCTIVE == 'true'}}
       shell: bash
@@ -204,6 +196,7 @@ runs:
           # Start the Salesforce deployment process with the specified flags
           echo "Deployment parameters:"
           printf '%s\n' "${deployFlags[@]}"
+          sf org login sfdx-url --set-default --sfdx-url-file <(echo "${{ inputs.SFDX_AUTH_URL }}")
           sf project deploy start "${deployFlags[@]}"
         else
           echo "No items in the package xml-s to deploy, deploment is skipped."
