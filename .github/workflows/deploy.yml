@@ -68,7 +68,7 @@ jobs:
         with:
           DRY_RUN: false
           TEST_LEVEL: RunLocalTests
-          DEPLOY_TYPE: FULL
+          DEPLOY_TYPE: DELTA
           DESTRUCTIVE: ${{ env.DESTRUCTIVE }}
           WAIT: 120
           SFDX_AUTH_URL: ${{ env.SFDX_AUTH_URL }}
